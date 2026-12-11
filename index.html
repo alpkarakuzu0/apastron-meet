@@ -195,19 +195,19 @@ var CONFIG={
   maxDays:3          // takvimde yalnızca en yakın 3 uygun gün seçilebilir
 };
 var TEXT={
-tr:{label:'Görüşme toplantısı',title:'Size uygun bir saat seçin.',m:['Çevrim içi','Google Meet','GMT+3'],co1:'Apastron Model Uydu Takımı',co2:'Gazi Üniversitesi',who:'Görüşeceğiniz ekip',cal:'Toplantı randevu takvimi',
+tr:{label:'Görüşme toplantısı',title:'Size uygun bir saat seçin.',m:['Çevrim içi','Microsoft Teams','GMT+3'],co1:'Apastron Model Uydu Takımı',co2:'Gazi Üniversitesi',who:'Görüşeceğiniz ekip',cal:'Toplantı randevu takvimi',
  r:{lead:'Eş Kıdemli Takım Kaptanı',adv:'Danışma ve Denetim Sorumlusu'},
  dur:'30 dk',city:'İstanbul',prev:'Önceki ay',next:'Sonraki ay',ld:'Uygun saatler yükleniyor…',fbk:'Bir sorun oluştu. Lütfen {m} adresine yazın.',
  none:'Önümüzdeki günlerde uygun saat yok. Lütfen e-postayla ulaşın: {m}',back:'‹ Geri',
  f:['Ad','Soyad','Kurum / şirket','E-posta','Not (isteğe bağlı)'],req:'Lütfen zorunlu alanları doldurun.',send:'Toplantıyı planla',sending:'Planlanıyor…',
- taken:'Bu saat az önce doldu, lütfen başka bir saat seçin.',ok:'Toplantınız planlandı.',okp:'Davet ve Google Meet bağlantısı e-postanıza gönderildi.',
+ taken:'Bu saat az önce doldu, lütfen başka bir saat seçin.',ok:'Toplantınız planlandı.',okp:'Davet ve Microsoft Teams bağlantısı e-postanıza gönderildi.',
  pv:'Bilgileriniz yalnızca bu görüşmeyi planlamak için kullanılır.'},
-en:{label:'Meeting',title:'Choose a time that suits you.',m:['Online','Google Meet','GMT+3'],co1:'Apastron Model Satellite Team',co2:'Gazi University',who:'You will be meeting',cal:'Meeting booking calendar',
+en:{label:'Meeting',title:'Choose a time that suits you.',m:['Online','Microsoft Teams','GMT+3'],co1:'Apastron Model Satellite Team',co2:'Gazi University',who:'You will be meeting',cal:'Meeting booking calendar',
  r:{lead:'Senior Co-Leader',adv:'Advisory and Audit Board'},
  dur:'30 min',city:'Istanbul',prev:'Previous month',next:'Next month',ld:'Loading available times…',fbk:'Something went wrong. Please write to {m}.',
  none:'No times are available in the coming days. Please reach us by email: {m}',back:'‹ Back',
  f:['First name','Last name','Organization','Email','Note (optional)'],req:'Please fill in the required fields.',send:'Schedule meeting',sending:'Scheduling…',
- taken:'This time was just taken. Please choose another time.',ok:'Your meeting is scheduled.',okp:'The invitation and Google Meet link have been sent to your email.',
+ taken:'This time was just taken. Please choose another time.',ok:'Your meeting is scheduled.',okp:'The invitation and Microsoft Teams link have been sent to your email.',
  pv:'Your details are used only to schedule this meeting.'}};
 // [ad, rol anahtarı, e-posta (boşsa gösterilmez)]
 var PEOPLE=[['Alp Karakuzu','lead','alp.karakuzu@gazi.edu.tr'],['İbrahim Alkan','lead',''],['Alperen Ragıp Söyler','adv',''],['Zeynep Sena Erkan','adv','']];
@@ -231,7 +231,7 @@ function endT(t){var p=t.split(':'),m=+p[0]*60+ +p[1]+30;return pad(Math.floor(m
 function mockApi(action,data,cb){
   if(action==='slots'){var now=new Date(),out=[];
     for(var i=0;i<=21;i++){var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);if([6,0,1].indexOf(d.getDay())<0)continue;
-      ['18:30','19:30','20:30'].forEach(function(t,k){var p=t.split(':'),s=new Date(d.getFullYear(),d.getMonth(),d.getDate(),+p[0],+p[1]);
+      ((d.getDay()===1)?['18:30','19:30','20:30','21:30']:['17:30','18:30','19:30','20:30','21:30']).forEach(function(t,k){var p=t.split(':'),s=new Date(d.getFullYear(),d.getMonth(),d.getDate(),+p[0],+p[1]);
         if(s-now<12*3600e3||s-now>21*864e5)return;
         out.push({d:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),t:t,iso:s.toISOString()})})}
     return setTimeout(function(){cb({ok:true,slots:out})},500)}
@@ -287,7 +287,7 @@ function html(){
   '<p class="pv rv" style="--d:5">'+esc(t.pv)+'</p></section></div>';
 }
 function inner(){
-  var t=TEXT[lang],h='<div class="bd"><div class="pi"><p class="ow">Apastron</p><p class="ti">'+esc(t.label)+'</p><ul><li>'+t.dur+'</li><li>Google Meet</li><li>GMT+3 · '+t.city+'</li></ul></div>';
+  var t=TEXT[lang],h='<div class="bd"><div class="pi"><p class="ow">Apastron</p><p class="ti">'+esc(t.label)+'</p><ul><li>'+t.dur+'</li><li>Microsoft Teams</li><li>GMT+3 · '+t.city+'</li></ul></div>';
   if(S.done){var d=S.done;
     return h+'<div class="dn"><h3 tabindex="-1">'+esc(t.ok)+'</h3><p>'+esc(t.okp)+'</p>'+(d.d?'<p class="dt">'+esc(dlong(d.d))+' · '+esc(d.t)+' (GMT+3)</p>':'')+'</div></div>';}
   if(S.st==='loading')return h+'<div class="msg" role="status">'+esc(t.ld)+(S.late?'<p class="fb">'+mail(t.fbk)+'</p>':'')+'</div></div>';
