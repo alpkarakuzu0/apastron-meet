@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<!-- Apastron Meet — Belger /meet (A4) düzeninden uyarlandı; tek başına sayfa (GitHub Pages).
+     Arka uç: Google Apps Script web app (CONFIG.api). CONFIG.api boşsa veya ?mock=1 ise önizleme verisi kullanılır.
+     Dil: varsayılan TR, ?lang=en ile İngilizce. -->
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Apastron ile görüşme</title>
+<link rel="icon" href="img/logo-renkli.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600&family=Barlow+Semi+Condensed:wght@400;600&display=swap">
+<style>
+html,body{margin:0;background:#F4F6F9}
+#apm{--bg:#F4F6F9;--ink:#1f2430;--ink2:#5a6170;--brand:#1D2E4F;--brand2:#226194;--e:cubic-bezier(.2,.7,.2,1);--f:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;--fd:'Barlow Semi Condensed','Barlow',system-ui,sans-serif;
+  position:relative;min-height:100vh;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+#apm *,#apm *::before,#apm *::after{box-sizing:border-box;margin:0;padding:0;border:0;font:inherit;color:inherit;background:none;list-style:none}
+#apm a{text-decoration:none;cursor:pointer}
+#apm svg{display:block;flex:none}
+#apm :focus{outline:none}
+#apm :focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:4px}
+#apm .in{position:relative;max-width:1296px;margin:0 auto;padding:clamp(48px,8vh,96px) 48px clamp(72px,9vh,112px);display:grid;grid-template-columns:minmax(220px,272px) minmax(0,1fr);column-gap:64px;grid-template-areas:"hd cal" "who cal";grid-template-rows:auto 1fr}
+#apm .hd{grid-area:hd}
+/* masaüstü: sol bilgi sütunu ile takvim kâğıdı aynı yükseklikte (üst ve alt kenarlar hizalı) */
+@media (min-width:1024px){
+  #apm .in{align-items:stretch}
+  #apm .who{align-self:end}
+  #apm .cal{display:flex;flex-direction:column}
+  #apm .pap{flex:1;display:flex;flex-direction:column}
+  #apm .ph{flex:1;min-height:520px}
+  #apm .pv{position:absolute;left:0;top:100%}
+}
+#apm .brand{margin-bottom:56px}
+#apm .brand img{display:block;width:210px;height:auto}
+#apm .brand p{margin-top:18px;font-family:var(--fd);font-weight:400;font-size:15px;line-height:1.45}
+#apm .brand p.co1{font-weight:600}
+#apm .brand p.co2{margin-top:4px;color:var(--ink2)}
+#apm .eb{font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+#apm h1{margin-top:8px;font-weight:300;font-size:21px;line-height:1.35}
+#apm h1 .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em}
+#apm h1 .w>span{display:inline-block;transform:translateY(105%);opacity:0}
+#apm.go h1 .w>span{animation:apmRise .9s var(--e) both;animation-delay:calc(var(--i) * 70ms + 150ms)}
+@keyframes apmRise{from{transform:translateY(105%);opacity:0}to{transform:none;opacity:1}}
+#apm .meta{margin-top:18px;font-size:15px;letter-spacing:.02em;color:var(--ink2)}
+#apm .meta i{font-style:normal;color:var(--brand2);padding:0 .35em}
+#apm .who{grid-area:who;margin-top:52px;display:flex;flex-direction:column;gap:22px}
+#apm .who .wt{font-size:13px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin-bottom:-6px}
+#apm .p .nm{font-family:var(--fd);font-size:20px;line-height:1.3}
+#apm .p .tt{margin-top:1px;font-size:14px;line-height:1.45;color:var(--ink2)}
+#apm .p a{display:inline-flex;align-items:center;gap:4px;margin-top:5px;font-size:15px;color:var(--brand2);text-decoration:underline;text-decoration-color:rgba(34,97,148,.35);text-decoration-thickness:1px;text-underline-offset:4px;transition:color .25s,text-decoration-color .25s;overflow-wrap:anywhere}
+#apm .p a:hover{color:var(--brand);text-decoration-color:currentColor}
+#apm .p a svg{width:14px;height:14px;transition:transform .2s}
+#apm .p a:hover svg{transform:translate(2px,-2px)}
+#apm .cal{grid-area:cal;position:relative;min-width:0}
+/* yörünge halkaları: Belger'deki rezonans halkalarının Apastron karşılığı (eğik elipsler) */
+#apm .rk{position:absolute;left:50%;top:50%;border:1px solid var(--brand);border-radius:50%;width:var(--r);height:calc(var(--r) * .56);transform:translate(-50%,-50%) rotate(-16deg) scale(.55);opacity:0;pointer-events:none;transition:transform 1.8s var(--e),opacity 1.8s var(--e);transition-delay:calc(var(--i) * 120ms)}
+#apm.go .rk{transform:translate(-50%,-50%) rotate(-16deg) scale(1);opacity:var(--o)}
+#apm .sat{position:absolute;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:var(--brand2);left:var(--x);top:var(--y);opacity:0;transition:opacity 1.2s 1.2s}
+#apm.go .sat{opacity:.55}
+#apm .pap{position:relative;background:#fff;border:1px solid rgba(29,46,79,.10);border-radius:6px;overflow:hidden;container-type:inline-size;--pl:#e3e6eb;--mut:#5a6170}
+#apm .ph{display:flex;flex-direction:column;min-height:560px}
+#apm .bd{flex:1;display:grid;grid-template-columns:220px minmax(0,1fr) 240px}
+#apm .pi{padding:32px 24px;border-right:1px solid var(--pl)}
+#apm .pi .ow{font-size:13px;color:var(--mut)}
+#apm .pi .ti{margin-top:6px;font-weight:500;font-size:19px;line-height:1.25}
+#apm .pi ul{margin-top:18px;font-size:13px;color:var(--mut)}
+#apm .pi li{padding:6px 0;border-top:1px solid #f0f1f4}
+#apm .pg{padding:32px 32px 24px}
+#apm .mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+#apm .mt{font-weight:500;font-size:16px}
+#apm .nv{display:flex;gap:4px}
+#apm .nv button,#apm .dg button,#apm .ts button{cursor:pointer}
+#apm .nv button{width:36px;height:36px;display:grid;place-items:center;border-radius:2px;font-size:18px;color:var(--brand)}
+#apm .nv button:hover:not(:disabled){background:rgba(29,46,79,.05)}
+#apm .nv button:disabled{opacity:.3;cursor:default}
+#apm .wk,#apm .dg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#apm .wk span{text-align:center;font-family:var(--fd);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8a8f99;padding-bottom:6px}
+#apm .dg>*{aspect-ratio:1/1;max-height:56px;display:grid;place-items:center;font-size:15px;font-variant-numeric:tabular-nums}
+#apm .dg span{color:#c3c7ce}
+#apm .dg button{position:relative;color:var(--ink);font-weight:500;transition:color .25s}
+#apm .dg button::after{content:"";position:absolute;left:50%;bottom:16%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--brand2);transition:opacity .25s}
+#apm .dg button::before{content:"";position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px 0 0 -21px;border:1px solid var(--brand);border-radius:50%;opacity:0;transform:scale(.7);transition:opacity .3s var(--e),transform .45s var(--e)}
+#apm .dg button:hover,#apm .dg button:focus-visible{color:var(--brand)}
+#apm .dg button:hover::before,#apm .dg button:focus-visible::before{opacity:.3;transform:scale(.92)}
+#apm .dg button:focus-visible{outline:none}
+#apm .dg button[aria-pressed=true]{color:var(--brand)}
+#apm .dg button[aria-pressed=true]::before{opacity:1;transform:none;box-shadow:0 0 0 5px rgba(29,46,79,.07);animation:apmRing .55s var(--e)}
+#apm .dg button[aria-pressed=true]::after{opacity:0}
+@keyframes apmRing{from{opacity:0;transform:scale(.6);box-shadow:0 0 0 0 rgba(29,46,79,0)}}
+#apm .ts{padding:32px 20px 24px 0;display:grid;grid-template-columns:1fr;align-content:start;gap:0}
+#apm .ts .dl{font-size:13px;color:var(--mut);margin-bottom:6px;min-height:40px}
+#apm .ts button{position:relative;height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 2px;border-bottom:1px solid #e3e6eb;text-align:left;color:var(--ink);font-family:var(--fd);font-size:19px;font-variant-numeric:tabular-nums;transition:color .25s,border-color .25s,padding .25s var(--e)}
+#apm .ts button small{font-family:var(--f);font-size:12px;color:var(--mut);margin-left:8px}
+#apm .ts button::after{content:"→";font-family:var(--f);font-size:14px;color:var(--brand);opacity:0;transform:translateX(-6px);transition:opacity .25s,transform .3s var(--e)}
+#apm .ts button:hover,#apm .ts button:focus-visible{color:var(--brand);border-bottom-color:var(--brand)}
+#apm .ts button:hover::after,#apm .ts button:focus-visible::after{opacity:1;transform:none}
+#apm .ts button:focus-visible{outline:none;background:rgba(29,46,79,.04)}
+#apm .ts button:active{padding-left:6px}
+#apm .msg{grid-column:2/4;padding:48px 32px;font-size:15px;color:var(--mut)}
+#apm .msg a,#apm .er a{color:var(--brand2);text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(34,97,148,.35)}
+#apm .msg .fb{margin-top:10px}
+#apm .warn{grid-column:2/4;margin:16px 32px 0;padding:10px 14px;border-left:2px solid var(--brand);background:rgba(29,46,79,.04);font-size:14px}
+#apm .fm{grid-column:2/4;padding:28px 32px 32px}
+#apm .bk{font-size:13px;color:var(--mut);border-bottom:1px solid rgba(0,0,0,.2);cursor:pointer}
+#apm .sl{margin-top:18px;font-weight:500;font-size:16px}
+#apm .fg{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+#apm .fg label{display:block;font-size:13px;color:var(--mut)}
+#apm .fg .w2{grid-column:1/-1}
+#apm .fg input,#apm .fg textarea{display:block;width:100%;margin-top:4px;height:44px;padding:0 12px;border:1px solid #cfd4db;border-radius:2px;background:#fff;font-size:15px;color:var(--ink);transition:border-color .2s}
+#apm .fg textarea{height:88px;padding:10px 12px;resize:vertical}
+#apm .fg input:focus,#apm .fg textarea:focus{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+#apm .fg [aria-invalid=true]{border-color:#b3261e}
+#apm .hpf{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+#apm .sb{margin-top:20px;display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 24px;border-radius:4px;background:var(--brand);color:#fff;font-weight:500;font-size:14px;cursor:pointer;transition:background .25s,opacity .25s}
+#apm .sb:hover{background:#13203a}
+#apm .sb:disabled{opacity:.6;cursor:default}
+#apm .er{margin-top:12px;font-size:14px;color:#b3261e}
+#apm .dn{grid-column:2/4;padding:56px 32px}
+#apm .dn h3{font-family:var(--fd);font-weight:400;font-size:26px;line-height:1.2}
+#apm .dn p{margin-top:10px;font-size:15px;color:var(--mut)}
+#apm .dn .dt{margin-top:18px;font-size:16px;font-weight:500;color:var(--brand)}
+@container (max-width:679px){
+  #apm .ph{min-height:0}
+  #apm .bd{grid-template-columns:1fr}
+  #apm .pi{border-right:0;border-bottom:1px solid var(--pl);padding:20px}
+  #apm .pi ul{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:10px}
+  #apm .pi li{border:0;padding:2px 0}
+  #apm .pg{padding:20px 20px 8px}
+  #apm .ts{padding:12px 20px 24px}
+  #apm .ts .dl{min-height:0}
+  #apm .msg,#apm .fm,#apm .dn,#apm .warn{grid-column:1}
+  #apm .msg,#apm .dn{padding:32px 20px}
+  #apm .fm{padding:20px 20px 28px}
+  #apm .warn{margin:12px 20px 0}
+  #apm .fg{grid-template-columns:1fr}
+  #apm .sb{width:100%}
+}
+#apm .pv{margin-top:14px;font-size:13px;color:var(--ink2)}
+#apm .lg{position:absolute;top:20px;right:28px;z-index:2;font-size:13px;color:var(--ink2);display:flex;gap:2px}
+#apm .lg a{padding:4px 8px;border-radius:3px}
+#apm .lg a[aria-current]{color:var(--brand);font-weight:600}
+#apm .lg a:hover{background:rgba(29,46,79,.05)}
+#apm .rv{opacity:0;transform:translateY(8px);transition:opacity .6s var(--e),transform .6s var(--e);transition-delay:calc(var(--d,0) * 80ms)}
+#apm.go .rv{opacity:1;transform:none}
+@media (max-width:1023px){
+  #apm .in{padding:20px 16px 48px;grid-template-columns:1fr;grid-template-areas:"hd" "cal" "who";grid-template-rows:none}
+  #apm .brand{display:flex;align-items:center;gap:12px;margin:0 0 20px}
+  #apm .brand img{width:118px}
+  #apm .brand .co{border-left:1px solid #c9cdd4;padding:2px 0 2px 12px}
+  #apm .brand p{margin-top:0;font-size:12px;line-height:1.3;white-space:nowrap}
+  #apm .brand p.co2{margin-top:1px}
+  #apm .meta{display:none}
+  #apm .hd{padding-left:4px}
+  #apm .hd .eb{font-size:16px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink)}
+  #apm h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+  #apm .rk{top:160px}
+  #apm .sat{display:none}
+  #apm .cal{margin-top:6px}
+  #apm .pi{padding:10px 16px}
+  #apm .pi .ow,#apm .pi .ti{display:none}
+  #apm .pi ul{margin-top:0;font-size:12px}
+  #apm .pg{padding:12px 16px 4px}
+  #apm .mh{margin-bottom:6px}
+  #apm .ts{padding:8px 16px 20px}
+  #apm .msg,#apm .dn{padding:28px 16px}
+  #apm .fm{padding:16px 16px 24px}
+  #apm .warn{margin:12px 16px 0}
+  #apm .pv{margin-top:10px;font-size:12px}
+  #apm .who{margin-top:30px;display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
+  #apm .who .wt{grid-column:1/-1;margin-bottom:0}
+  #apm .p .nm{font-size:17px}
+  #apm .p .tt,#apm .p a{font-size:13px}
+  #apm .lg{top:12px;right:10px}
+  #apm .in{padding-top:46px}
+}
+@media (max-width:420px){#apm .who{grid-template-columns:1fr}}
+@media (max-width:360px){#apm .brand{flex-direction:column;align-items:flex-start;gap:6px}#apm .brand .co{border-left:0;padding:0}}
+@media (prefers-reduced-motion:reduce){
+  #apm *,#apm *::before,#apm *::after{transition:none!important;animation:none!important}
+  #apm .rv,#apm h1 .w>span{opacity:1;transform:none}
+  #apm .rk{transform:translate(-50%,-50%) rotate(-16deg);opacity:var(--o)}
+}
+</style>
+</head>
+<body>
+<div id="apm" role="region"></div>
+<script>
+(function(){
+var CONFIG={
+  api:'https://script.google.com/macros/s/AKfycbzFqtiSsijn2YBrs3f0erefaJIyUJz-h3gAQOEe5ytRRkL0lsjMbyj_OQLaNKWp4_ggSg/exec',  // Apps Script web app (Apastron Meet, alpkarakuzu0@gmail.com)
+  logo:'img/logo-renkli.png',
+  mail:'apastron.modeluydu@gmail.com',  // sorun olursa yazılacak adres
+  lateMs:10000,
+  maxDays:3          // takvimde yalnızca en yakın 3 uygun gün seçilebilir
+};
+var TEXT={
+tr:{label:'Görüşme toplantısı',title:'Size uygun bir saat seçin.',m:['Çevrim içi','Google Meet','GMT+3'],co1:'Apastron Model Uydu Takımı',co2:'Gazi Üniversitesi',who:'Görüşeceğiniz ekip',cal:'Toplantı randevu takvimi',
+ r:{lead:'Eş Kıdemli Takım Kaptanı',adv:'Danışma ve Denetim Sorumlusu'},
+ dur:'30 dk',city:'İstanbul',prev:'Önceki ay',next:'Sonraki ay',ld:'Uygun saatler yükleniyor…',fbk:'Bir sorun oluştu. Lütfen {m} adresine yazın.',
+ none:'Önümüzdeki günlerde uygun saat yok. Lütfen e-postayla ulaşın: {m}',back:'‹ Geri',
+ f:['Ad','Soyad','Kurum / şirket','E-posta','Not (isteğe bağlı)'],req:'Lütfen zorunlu alanları doldurun.',send:'Toplantıyı planla',sending:'Planlanıyor…',
+ taken:'Bu saat az önce doldu, lütfen başka bir saat seçin.',ok:'Toplantınız planlandı.',okp:'Davet ve Google Meet bağlantısı e-postanıza gönderildi.',
+ pv:'Bilgileriniz yalnızca bu görüşmeyi planlamak için kullanılır.'},
+en:{label:'Meeting',title:'Choose a time that suits you.',m:['Online','Google Meet','GMT+3'],co1:'Apastron Model Satellite Team',co2:'Gazi University',who:'You will be meeting',cal:'Meeting booking calendar',
+ r:{lead:'Senior Co-Leader',adv:'Advisory and Audit Board'},
+ dur:'30 min',city:'Istanbul',prev:'Previous month',next:'Next month',ld:'Loading available times…',fbk:'Something went wrong. Please write to {m}.',
+ none:'No times are available in the coming days. Please reach us by email: {m}',back:'‹ Back',
+ f:['First name','Last name','Organization','Email','Note (optional)'],req:'Please fill in the required fields.',send:'Schedule meeting',sending:'Scheduling…',
+ taken:'This time was just taken. Please choose another time.',ok:'Your meeting is scheduled.',okp:'The invitation and Google Meet link have been sent to your email.',
+ pv:'Your details are used only to schedule this meeting.'}};
+// [ad, rol anahtarı, e-posta (boşsa gösterilmez)]
+var PEOPLE=[['Alp Karakuzu','lead',''],['İbrahim Alkan','lead',''],['Alperen Ragıp Söyler','adv',''],['Zeynep Sena Erkan','adv','']];
+var RINGS=[[760,.10],[1000,.075],[1260,.055],[1540,.04],[1840,.025]];
+var ARR='<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
+var Q=new URLSearchParams(location.search);
+var lang=Q.get('lang')==='en'?'en':'tr', MOCK=!CONFIG.api||Q.get('mock')==='1';
+var root=document.getElementById('apm');
+var S={st:'loading',late:false,by:{},days:[],y:0,m:0,sel:'',slot:null,warn:'',f:{},busy:false,err:'',done:null,jsonp:false},lt=0,seq=0;
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function mail(s){var M=CONFIG.mail;return esc(s).replace('{m}','<a href="mailto:'+M+'">'+M+'</a>')}
+function dp(d){var a=d.split('-');return [+a[0],+a[1]-1,+a[2]]}
+function dow(y,m,d){return (new Date(Date.UTC(y,m,d)).getUTCDay()+6)%7}
+function nm(o,y,m,d){o.timeZone='UTC';return new Intl.DateTimeFormat(lang==='tr'?'tr-TR':'en-GB',o).format(new Date(Date.UTC(y,m,d,12)))}
+function dlong(d){var a=dp(d);return nm({weekday:'long'},a[0],a[1],a[2])+', '+a[2]+' '+nm({month:'long'},a[0],a[1],a[2])}
+function pad(n){return (n<10?'0':'')+n}
+function endT(t){var p=t.split(':'),m=+p[0]*60+ +p[1]+30;return pad(Math.floor(m/60))+':'+pad(m%60)}
+
+/* önizleme verisi: Cmt/Paz/Pzt 18:30, 19:30, 20:30; en az 12 sa önce, en fazla 21 gün */
+function mockApi(action,data,cb){
+  if(action==='slots'){var now=new Date(),out=[];
+    for(var i=0;i<=21;i++){var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);if([6,0,1].indexOf(d.getDay())<0)continue;
+      ['18:30','19:30','20:30'].forEach(function(t,k){var p=t.split(':'),s=new Date(d.getFullYear(),d.getMonth(),d.getDate(),+p[0],+p[1]);
+        if(s-now<12*3600e3||s-now>21*864e5)return;
+        out.push({d:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),t:t,iso:s.toISOString()})})}
+    return setTimeout(function(){cb({ok:true,slots:out})},500)}
+  setTimeout(function(){cb({ok:true,d:S.sel,t:S.slot&&S.slot.t})},1000);
+}
+function jsonp(q,cb){
+  var n='__apmCb'+(++seq),sc=document.createElement('script'),dn=0;
+  window[n]=function(j){dn=1;cleanup();cb(j)};
+  function cleanup(){try{delete window[n]}catch(e){window[n]=undefined}if(sc.parentNode)sc.parentNode.removeChild(sc)}
+  sc.onerror=function(){if(!dn){cleanup();cb(null)}};
+  sc.src=CONFIG.api+(CONFIG.api.indexOf('?')<0?'?':'&')+q+'&callback='+n;document.head.appendChild(sc);
+}
+function api(action,data,cb){
+  if(MOCK)return mockApi(action,data,cb);
+  var u=CONFIG.api+(CONFIG.api.indexOf('?')<0?'?':'&');
+  if(action==='slots'){
+    if(S.jsonp)return jsonp('action=slots',cb);
+    fetch(u+'action=slots',{redirect:'follow'}).then(function(r){return r.json()}).then(cb,function(){S.jsonp=true;jsonp('action=slots',cb)});
+  }else{
+    if(S.jsonp){var q='action=book';for(var k in data)q+='&'+k+'='+encodeURIComponent(data[k]);return jsonp(q,cb)}
+    fetch(CONFIG.api,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)}).then(function(r){return r.json()}).then(cb,function(){cb(null)});
+  }
+}
+function load(keep){
+  S.st='loading';S.late=false;clearTimeout(lt);
+  lt=setTimeout(function(){if(S.st==='loading'){S.late=true;paint()}},CONFIG.lateMs);
+  paint();
+  api('slots',null,function(j){
+    clearTimeout(lt);
+    if(!j||!j.ok||!j.slots){S.st='fail';return paint()}
+    S.by={};j.slots.forEach(function(s){(S.by[s.d]=S.by[s.d]||[]).push(s)});
+    S.days=Object.keys(S.by).sort().slice(0,CONFIG.maxDays);
+    Object.keys(S.by).forEach(function(k){if(S.days.indexOf(k)<0)delete S.by[k]});
+    if(!S.days.length){S.st='none';return paint()}
+    S.st='ready';
+    if(!(keep&&S.by[S.sel]))S.sel=S.days[0];
+    var a=dp(S.sel);S.y=a[0];S.m=a[1];
+    paint();
+  });
+}
+function people(t){return '<p class="wt rv" style="--d:4">'+esc(t.who)+'</p>'+PEOPLE.map(function(p,i){return '<div class="p rv" style="--d:'+(5+i)+'"><p class="nm">'+esc(p[0])+'</p><p class="tt">'+esc(t.r[p[1]])+'</p>'+(p[2]?'<a href="mailto:'+p[2]+'">'+p[2]+ARR+'</a>':'')+'</div>'}).join('')}
+function html(){
+  var t=TEXT[lang];
+  var h1=t.title.split(' ').map(function(w,i){return '<span class="w"><span style="--i:'+i+'">'+esc(w)+'</span></span>'}).join(' ');
+  var rk=RINGS.map(function(r,i){return '<i class="rk" aria-hidden="true" style="--r:'+r[0]+'px;--o:'+r[1]+';--i:'+i+'"></i>'}).join('');
+  var lg='<nav class="lg" aria-label="Language"><a href="?lang=tr"'+(lang==='tr'?' aria-current="true"':'')+'>TR</a><a href="?lang=en"'+(lang==='en'?' aria-current="true"':'')+'>EN</a></nav>';
+  return lg+'<div class="in">'+
+  '<header class="hd"><div class="brand rv" style="--d:0"><img src="'+esc(CONFIG.logo)+'" alt="Apastron" width="210" height="58"><div class="co"><p class="co1">'+esc(t.co1)+'</p><p class="co2">'+esc(t.co2)+'</p></div></div>'+
+  '<p class="eb rv" style="--d:2">'+esc(t.label)+'</p><h1 aria-label="'+esc(t.title)+'">'+h1+'</h1>'+
+  '<p class="meta rv" style="--d:4">'+t.m.map(esc).join('<i>·</i>')+'</p></header>'+
+  '<section class="who" aria-label="'+esc(t.who)+'">'+people(t)+'</section>'+
+  '<section class="cal" aria-label="'+esc(t.cal)+'">'+rk+'<i class="sat" aria-hidden="true" style="--x:calc(50% + 330px);--y:calc(50% - 205px)"></i><div class="pap rv" style="--d:3"><div class="ph" aria-live="polite"></div></div>'+
+  '<p class="pv rv" style="--d:5">'+esc(t.pv)+'</p></section></div>';
+}
+function inner(){
+  var t=TEXT[lang],h='<div class="bd"><div class="pi"><p class="ow">Apastron</p><p class="ti">'+esc(t.label)+'</p><ul><li>'+t.dur+'</li><li>Google Meet</li><li>GMT+3 · '+t.city+'</li></ul></div>';
+  if(S.done){var d=S.done;
+    return h+'<div class="dn"><h3 tabindex="-1">'+esc(t.ok)+'</h3><p>'+esc(t.okp)+'</p>'+(d.d?'<p class="dt">'+esc(dlong(d.d))+' · '+esc(d.t)+' (GMT+3)</p>':'')+'</div></div>';}
+  if(S.st==='loading')return h+'<div class="msg" role="status">'+esc(t.ld)+(S.late?'<p class="fb">'+mail(t.fbk)+'</p>':'')+'</div></div>';
+  if(S.st==='fail')return h+'<div class="msg" role="alert">'+mail(t.fbk)+'</div></div>';
+  if(S.st==='none')return h+'<div class="msg">'+mail(t.none)+'</div></div>';
+  if(S.slot){var f=S.f,L=t.f,fld=function(n,i,ty,ac,cl){return '<div'+(cl?' class="'+cl+'"':'')+'><label for="am-'+n+'">'+esc(L[i])+(i<4?' *':'')+'</label><input id="am-'+n+'" name="'+n+'" type="'+ty+'" autocomplete="'+ac+'" maxlength="120" value="'+esc(f[n])+'"'+(i<4?' required':'')+'></div>'};
+    return h+'<form class="fm" novalidate><button type="button" class="bk" data-back>'+esc(t.back)+'</button><p class="sl">'+esc(dlong(S.sel))+' · '+esc(S.slot.t)+'–'+endT(S.slot.t)+' (GMT+3)</p>'+
+    '<div class="fg">'+fld('first',0,'text','given-name')+fld('last',1,'text','family-name')+fld('email',3,'email','email','w2')+
+    '<div class="w2"><label for="am-note">'+esc(L[4])+'</label><textarea id="am-note" name="note" maxlength="1000">'+esc(f.note)+'</textarea></div></div>'+
+    '<div class="hpf" aria-hidden="true"><label>Website<input name="hp" tabindex="-1" autocomplete="off"></label></div>'+
+    '<button type="submit" class="sb"'+(S.busy?' disabled':'')+'>'+esc(S.busy?t.sending:t.send)+'</button>'+(S.err?'<p class="er" role="alert">'+mail(S.err)+'</p>':'')+'</form></div>';}
+  var y=S.y,m=S.m,lead=dow(y,m,1),dim=new Date(Date.UTC(y,m+1,0)).getUTCDate(),cur=y*12+m,a0=dp(S.days[0]),a1=dp(S.days[S.days.length-1]);
+  h+=(S.warn?'<p class="warn" role="alert">'+esc(S.warn)+'</p>':'')+'<div class="pg"><div class="mh"><span class="mt">'+nm({month:'long'},y,m,1)+' '+y+'</span><span class="nv"><button type="button" data-nav="-1" aria-label="'+t.prev+'"'+(cur<=a0[0]*12+a0[1]?' disabled':'')+'>‹</button><button type="button" data-nav="1" aria-label="'+t.next+'"'+(cur>=a1[0]*12+a1[1]?' disabled':'')+'>›</button></span></div>';
+  h+='<div class="wk">'+[5,6,7,8,9,10,11].map(function(d){return '<span>'+nm({weekday:'short'},2026,0,d).replace('.','')+'</span>'}).join('')+'</div><div class="dg">';
+  for(var i=0;i<lead;i++)h+='<span></span>';
+  for(var d=1;d<=dim;d++){var ds=y+'-'+pad(m+1)+'-'+pad(d);
+    h+=S.by[ds]?'<button type="button" data-day="'+ds+'" aria-pressed="'+(S.sel===ds)+'" aria-label="'+esc(dlong(ds))+'">'+d+'</button>':'<span>'+d+'</span>';}
+  h+='</div></div><div class="ts"><p class="dl">'+esc(dlong(S.sel))+'</p>'+(S.by[S.sel]||[]).map(function(s,i){return '<button type="button" data-slot="'+i+'">'+'<span>'+esc(s.t)+'<small>– '+endT(s.t)+'</small></span></button>'}).join('')+'</div></div>';
+  return h;
+}
+function paint(focus){
+  var ph=root.querySelector('.ph');if(!ph)return;
+  ph.innerHTML=inner();
+  if(focus){var el=ph.querySelector(focus);if(el)el.focus({preventScroll:innerWidth>1023})}
+}
+root.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-nav')){S.m+=+b.getAttribute('data-nav');if(S.m<0){S.m=11;S.y--}if(S.m>11){S.m=0;S.y++}paint()}
+  else if(b.hasAttribute('data-day')){S.sel=b.getAttribute('data-day');S.warn='';paint('[data-day="'+S.sel+'"]')}
+  else if(b.hasAttribute('data-slot')){S.slot=S.by[S.sel][+b.getAttribute('data-slot')];S.warn='';S.err='';paint('#am-first')}
+  else if(b.hasAttribute('data-back')){S.slot=null;S.err='';paint('[data-day="'+S.sel+'"]')}
+});
+root.addEventListener('input',function(e){var n=e.target.name;if(n&&n!=='hp'){S.f[n]=e.target.value;e.target.removeAttribute('aria-invalid')}});
+root.addEventListener('submit',function(e){
+  var fm=e.target;if(!fm.classList.contains('fm'))return;e.preventDefault();if(S.busy)return;
+  var t=TEXT[lang],bad=null;
+  ['first','last','email'].forEach(function(n){var el=fm.elements[n],v=(el.value||'').trim(),ok=v&&(n!=='email'||/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v));el.setAttribute('aria-invalid',ok?'false':'true');if(!ok&&!bad)bad=el});
+  if(bad){S.err=t.req;var er=fm.querySelector('.er');if(er)er.textContent=t.req;else fm.insertAdjacentHTML('beforeend','<p class="er" role="alert">'+esc(t.req)+'</p>');bad.focus();return}
+  var data={start:S.slot.iso,first:fm.elements.first.value.trim(),last:fm.elements.last.value.trim(),email:fm.elements.email.value.trim(),note:fm.elements.note.value.trim(),lang:lang,hp:fm.elements.hp.value};
+  S.busy=true;S.err='';paint();
+  api('book',data,function(j){
+    S.busy=false;
+    if(j&&j.ok){S.done={d:j.d||S.sel,t:j.t||''};S.slot=null;S.f={};return paint('.dn h3')}
+    if(j&&j.error==='taken'){S.slot=null;S.warn=TEXT[lang].taken;return load(true)}
+    S.err=TEXT[lang].fbk;paint();
+  });
+});
+document.documentElement.lang=lang;document.title=lang==='tr'?'Apastron ile görüşme':'Meet Apastron';
+root.setAttribute('aria-label',TEXT[lang].label);
+root.innerHTML=html();load();
+requestAnimationFrame(function(){requestAnimationFrame(function(){root.classList.add('go')})});
+})();
+</script>
+</body>
+</html>
