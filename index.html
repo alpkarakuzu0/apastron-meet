@@ -197,14 +197,14 @@ var CONFIG={
 var TEXT={
 tr:{label:'Görüşme toplantısı',title:'Size uygun bir saat seçin.',m:['Çevrim içi','Microsoft Teams','GMT+3'],co1:'Apastron Model Uydu Takımı',co2:'Gazi Üniversitesi',who:'Görüşeceğiniz ekip',cal:'Toplantı randevu takvimi',
  r:{lead:'Eş Kıdemli Takım Kaptanı',adv:'Danışma ve Denetim Sorumlusu'},
- dur:'30 dk',city:'İstanbul',prev:'Önceki ay',next:'Sonraki ay',ld:'Uygun saatler yükleniyor…',fbk:'Bir sorun oluştu. Lütfen {m} adresine yazın.',
+ dur:'45 dk',city:'İstanbul',prev:'Önceki ay',next:'Sonraki ay',ld:'Uygun saatler yükleniyor…',fbk:'Bir sorun oluştu. Lütfen {m} adresine yazın.',
  none:'Önümüzdeki günlerde uygun saat yok. Lütfen e-postayla ulaşın: {m}',back:'‹ Geri',
  f:['Ad','Soyad','Kurum / şirket','E-posta','Not (isteğe bağlı)'],req:'Lütfen zorunlu alanları doldurun.',send:'Toplantıyı planla',sending:'Planlanıyor…',
  taken:'Bu saat az önce doldu, lütfen başka bir saat seçin.',ok:'Toplantınız planlandı.',okp:'Davet ve Microsoft Teams bağlantısı e-postanıza gönderildi.',
  pv:'Bilgileriniz yalnızca bu görüşmeyi planlamak için kullanılır.'},
 en:{label:'Meeting',title:'Choose a time that suits you.',m:['Online','Microsoft Teams','GMT+3'],co1:'Apastron Model Satellite Team',co2:'Gazi University',who:'You will be meeting',cal:'Meeting booking calendar',
  r:{lead:'Senior Co-Leader',adv:'Advisory and Audit Board'},
- dur:'30 min',city:'Istanbul',prev:'Previous month',next:'Next month',ld:'Loading available times…',fbk:'Something went wrong. Please write to {m}.',
+ dur:'45 min',city:'Istanbul',prev:'Previous month',next:'Next month',ld:'Loading available times…',fbk:'Something went wrong. Please write to {m}.',
  none:'No times are available in the coming days. Please reach us by email: {m}',back:'‹ Back',
  f:['First name','Last name','Organization','Email','Note (optional)'],req:'Please fill in the required fields.',send:'Schedule meeting',sending:'Scheduling…',
  taken:'This time was just taken. Please choose another time.',ok:'Your meeting is scheduled.',okp:'The invitation and Microsoft Teams link have been sent to your email.',
@@ -225,7 +225,7 @@ function dow(y,m,d){return (new Date(Date.UTC(y,m,d)).getUTCDay()+6)%7}
 function nm(o,y,m,d){o.timeZone='UTC';return new Intl.DateTimeFormat(lang==='tr'?'tr-TR':'en-GB',o).format(new Date(Date.UTC(y,m,d,12)))}
 function dlong(d){var a=dp(d);return nm({weekday:'long'},a[0],a[1],a[2])+', '+a[2]+' '+nm({month:'long'},a[0],a[1],a[2])}
 function pad(n){return (n<10?'0':'')+n}
-function endT(t){var p=t.split(':'),m=+p[0]*60+ +p[1]+30;return pad(Math.floor(m/60))+':'+pad(m%60)}
+function endT(t){var p=t.split(':'),m=+p[0]*60+ +p[1]+45;return pad(Math.floor(m/60))+':'+pad(m%60)}
 
 /* önizleme verisi: Cmt/Paz/Pzt 18:30, 19:30, 20:30; en az 12 sa önce, en fazla 21 gün */
 function mockApi(action,data,cb){
